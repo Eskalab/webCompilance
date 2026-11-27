@@ -36,8 +36,31 @@ model Lead {
   score     Int?
   createdAt DateTime @default(now()) @map("created_at")
 
+  // Prueba de la autorización del formulario (Ley 1581 art. 17 lit. b; Decreto 1377 art. 8)
+  consentDataAt      DateTime? @map("consent_data_at")
+  consentAdsMetaAt   DateTime? @map("consent_ads_meta_at")
+  consentTextVersion String?   @map("consent_text_version")
+  cookieConsentId    String?   @map("cookie_consent_id")
+
   @@index([email])
   @@map("leads")
+}
+
+// Registro de cada decisión sobre cookies (REQ-L-13). Una fila por decisión; nunca se actualiza.
+model CookieConsent {
+  id              String    @id
+  version         String
+  method          String
+  necessary       Boolean   @default(true)
+  analytics       Boolean
+  marketing       Boolean
+  preferences     Boolean
+  locale          String?
+  clientTimestamp DateTime? @map("client_timestamp")
+  createdAt       DateTime  @default(now()) @map("created_at")
+
+  @@index([createdAt])
+  @@map("cookie_consents")
 }
 
 model RateLimit {

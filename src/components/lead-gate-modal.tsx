@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useLanguage } from '@/contexts/language';
 import { SECTORS } from '@/lib/sectors';
+import { LeadConsentFields, submitLead } from '@/components/lead-consent-fields';
 import { X } from 'lucide-react';
 
 interface LeadGateModalProps {
@@ -18,8 +19,8 @@ export default function LeadGateModal({ scanId, url, score, onUnlock, onClose }:
   const [position, setPosition] = useState('');
   const [email, setEmail] = useState('');
   const [sector, setSector] = useState('');
-  const [acceptedTerms, setAcceptedTerms] = useState(false);
   const [acceptedData, setAcceptedData] = useState(false);
+  const [acceptedAdsMeta, setAcceptedAdsMeta] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const { t, locale } = useLanguage();
@@ -42,10 +43,6 @@ export default function LeadGateModal({ scanId, url, score, onUnlock, onClose }:
       setError(t('error_sector_required'));
       return;
     }
-    if (!acceptedTerms) {
-      setError(t('error_terms'));
-      return;
-    }
     if (!acceptedData) {
       setError(t('error_data'));
       return;
@@ -55,11 +52,9 @@ export default function LeadGateModal({ scanId, url, score, onUnlock, onClose }:
     setError('');
 
     try {
-      await fetch('/api/lead', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name, position, email, sector, scanId, url, score }),
-      });
+      // Se desbloquea aunque el servidor falle (comportamiento previo); el evento Lead solo se
+      // envía si /api/lead respondió OK.
+      await submitLead({ name, position, email, sector, scanId, url, score, acceptedData, acceptedAdsMeta });
       onUnlock();
     } catch {
       setError(t('error_send'));
@@ -135,47 +130,15 @@ export default function LeadGateModal({ scanId, url, score, onUnlock, onClose }:
               </option>
             ))}
           </select>
-          <label className="flex items-start gap-2 text-left cursor-pointer">
-            <input
-              type="checkbox"
-              checked={acceptedTerms}
-              onChange={(e) => setAcceptedTerms(e.target.checked)}
-              className="mt-0.5 accent-[#0f8b8d] w-4 h-4 shrink-0"
-            />
-            <span className="text-sm text-gray-600">
-              {t('terms_checkbox')}{' '}
-              <a
-                href="/politicas"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#0f8b8d] underline hover:text-[#0c7475]"
-              >
-                {t('terms_link')}
-              </a>
-            </span>
-          </label>
-          <label className="flex items-start gap-2 text-left cursor-pointer">
-            <input
-              type="checkbox"
-              checked={acceptedData}
-              onChange={(e) => setAcceptedData(e.target.checked)}
-              className="mt-0.5 accent-[#0f8b8d] w-4 h-4 shrink-0"
-            />
-            <span className="text-sm text-gray-600">
-              {t('data_checkbox')}{' '}
-              <a
-                href="/politicas"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#0f8b8d] underline hover:text-[#0c7475]"
-              >
-                {t('data_link')}
-              </a>
-            </span>
-          </label>
+          <LeadConsentFields
+            acceptedData={acceptedData}
+            setAcceptedData={setAcceptedData}
+            acceptedAdsMeta={acceptedAdsMeta}
+            setAcceptedAdsMeta={setAcceptedAdsMeta}
+          />
           <button
             type="submit"
-            disabled={loading || !name.trim() || !position.trim() || !email.trim() || !sector || !acceptedTerms || !acceptedData}
+            disabled={loading || !name.trim() || !position.trim() || !email.trim() || !sector || !acceptedData}
             className="px-8 py-3 bg-[#0f8b8d] text-white font-semibold rounded-2xl hover:bg-[#0c7475] disabled:opacity-50 transition-colors"
           >
             {loading ? t('unlock_sending') : t('unlock_btn')}

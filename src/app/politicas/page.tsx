@@ -4,6 +4,12 @@ import Topbar from '@/components/topbar';
 import SiteHeader from '@/components/site-header';
 import SiteFooter from '@/components/site-footer';
 import { useLanguage } from '@/contexts/language';
+import { CONSENT_VERSION, COOKIE_POLICY_EFFECTIVE_DATE, openCookieSettings } from '@/lib/consent';
+
+const TRANSFER_TEXT = {
+  es: 'Algunas herramientas de terceros implican la transferencia o transmisión de datos personales fuera de Colombia. En particular, si aceptas las cookies de marketing, tus datos se envían a Meta Platforms, Inc. en Estados Unidos, país incluido por la Superintendencia de Industria y Comercio entre los que ofrecen un nivel adecuado de protección, y además con tu autorización expresa. TDE informará en esta política cada destinatario y país antes de iniciar una nueva transferencia.',
+  en: 'Some third-party tools involve transferring personal data outside Colombia. In particular, if you accept marketing cookies, your data is sent to Meta Platforms, Inc. in the United States, a country listed by the SIC as providing adequate protection, and also on the basis of your express authorization. TDE will list each recipient and country in this policy before starting any new transfer.',
+};
 
 const policies = [
   {
@@ -94,10 +100,7 @@ const policies = [
       },
       {
         title: { es: '12. Transferencia y Transmisión Internacional', en: '12. International Transfer and Transmission' },
-        body: {
-          es: 'TDE podrá transferir o transmitir datos personales a terceros ubicados dentro o fuera de Colombia, garantizando niveles adecuados de protección y cumplimiento legal.',
-          en: 'TDE may transfer or transmit personal data to third parties located inside or outside Colombia, ensuring adequate levels of protection and legal compliance.',
-        },
+        body: TRANSFER_TEXT,
       },
       {
         title: { es: '13. Procedimiento para Consultas y Reclamos', en: '13. Queries and Complaints Procedure' },
@@ -192,6 +195,10 @@ const policies = [
     id: 'cookies',
     title: { es: 'Política de Cookies', en: 'Cookie Policy' },
     subtitle: { es: 'Transformación Digital Empresarial – TDE', en: 'Transformación Digital Empresarial – TDE' },
+    version: {
+      es: `Versión ${CONSENT_VERSION}. Vigente desde el ${COOKIE_POLICY_EFFECTIVE_DATE}.`,
+      en: `Version ${CONSENT_VERSION}. Effective ${COOKIE_POLICY_EFFECTIVE_DATE}.`,
+    },
     sections: [
       {
         title: { es: '1. Objeto', en: '1. Purpose' },
@@ -211,38 +218,43 @@ const policies = [
         title: { es: '3. Finalidades del Uso de Cookies', en: '3. Purposes of Cookie Use' },
         body: { es: 'TDE podrá utilizar cookies y tecnologías similares para:', en: 'TDE may use cookies and similar technologies for:' },
         items: {
-          es: ['Garantizar el correcto funcionamiento técnico del sitio web', 'Facilitar la autenticación y seguridad de las sesiones', 'Recordar preferencias de navegación del usuario', 'Analizar patrones de comportamiento y experiencia de usuario', 'Medir métricas de tráfico, rendimiento y uso de la plataforma', 'Personalizar contenidos y experiencia digital', 'Desarrollar campañas de marketing digital y remarketing', 'Realizar segmentación publicitaria y análisis estadísticos', 'Detectar fraudes, accesos indebidos o incidentes de seguridad', 'Optimizar servicios, contenidos y funcionalidades', 'Gestionar integraciones con redes sociales y plataformas externas'],
-          en: ['Ensuring proper technical functioning of the website', 'Facilitating session authentication and security', 'Remembering user navigation preferences', 'Analyzing behavior patterns and user experience', 'Measuring traffic, performance and platform usage metrics', 'Personalizing content and digital experience', 'Developing digital marketing and remarketing campaigns', 'Advertising segmentation and statistical analysis', 'Detecting fraud, unauthorized access or security incidents', 'Optimizing services, content and functionalities', 'Managing integrations with social networks and external platforms'],
+          es: ['Garantizar el correcto funcionamiento técnico del sitio web', 'Facilitar la autenticación y seguridad de las sesiones', 'Recordar preferencias de navegación del usuario', 'Analizar patrones de comportamiento y experiencia de usuario', 'Medir métricas de tráfico, rendimiento y uso de la plataforma', 'Personalizar contenidos y experiencia digital', 'Desarrollar campañas de marketing digital y remarketing', 'Realizar segmentación publicitaria y análisis estadísticos', 'Detectar fraudes, accesos indebidos o incidentes de seguridad', 'Optimizar servicios, contenidos y funcionalidades'],
+          en: ['Ensuring proper technical functioning of the website', 'Facilitating session authentication and security', 'Remembering user navigation preferences', 'Analyzing behavior patterns and user experience', 'Measuring traffic, performance and platform usage metrics', 'Personalizing content and digital experience', 'Developing digital marketing and remarketing campaigns', 'Advertising segmentation and statistical analysis', 'Detecting fraud, unauthorized access or security incidents', 'Optimizing services, content and functionalities'],
         },
       },
       {
         title: { es: '4. Tipos de Cookies Utilizadas', en: '4. Types of Cookies Used' },
         body: {
-          es: 'a) Cookies Técnicas o Necesarias: Permiten la navegación y funcionamiento básico del sitio web.\nb) Cookies de Preferencias: Permiten recordar configuraciones y preferencias del usuario.\nc) Cookies Analíticas: Recopilan información estadística sobre navegación y comportamiento.\nd) Cookies Publicitarias y de Remarketing: Permiten mostrar publicidad personalizada.\ne) Cookies de Redes Sociales: Permiten interactuar con plataformas externas como Facebook, Instagram o LinkedIn.',
-          en: 'a) Technical or Necessary Cookies: Enable navigation and basic website functionality.\nb) Preference Cookies: Allow remembering user settings and preferences.\nc) Analytical Cookies: Collect statistical information about navigation and behavior.\nd) Advertising and Remarketing Cookies: Allow displaying personalized advertising.\ne) Social Media Cookies: Allow interaction with external platforms such as Facebook, Instagram or LinkedIn.',
+          es: 'a) Cookies Técnicas o Necesarias: Permiten la navegación y funcionamiento básico del sitio web.\nb) Cookies de Preferencias: Permiten recordar configuraciones y preferencias del usuario.\nc) Cookies Analíticas: Recopilan información estadística sobre navegación y comportamiento.\nd) Cookies Publicitarias y de Remarketing: Permiten mostrar publicidad personalizada.',
+          en: 'a) Technical or Necessary Cookies: Enable navigation and basic website functionality.\nb) Preference Cookies: Allow remembering user settings and preferences.\nc) Analytical Cookies: Collect statistical information about navigation and behavior.\nd) Advertising and Remarketing Cookies: Allow displaying personalized advertising.',
         },
       },
       {
         title: { es: '5. Herramientas y Tecnologías de Terceros', en: '5. Third-Party Tools and Technologies' },
-        body: { es: 'TDE podrá utilizar herramientas tecnológicas de terceros, incluyendo pero sin limitarse a:', en: 'TDE may use third-party technological tools, including but not limited to:' },
+        body: { es: 'Las herramientas de terceros que instalan cookies o tecnologías similares en este sitio son únicamente las siguientes:', en: 'The only third-party tools that set cookies or similar technologies on this site are the following:' },
         items: {
-          es: ['Meta Pixel', 'Google Analytics', 'Google Tag Manager', 'LinkedIn Insight Tag', 'Herramientas CRM', 'Plataformas de automatización de marketing', 'Sistemas de analítica web', 'Soluciones de ciberseguridad y monitoreo digital'],
-          en: ['Meta Pixel', 'Google Analytics', 'Google Tag Manager', 'LinkedIn Insight Tag', 'CRM tools', 'Marketing automation platforms', 'Web analytics systems', 'Cybersecurity and digital monitoring solutions'],
+          es: ['Píxel de Meta y API de Conversiones (Meta Platforms, Inc.): categoría marketing, opcional; ver la sección 5.1.', 'Google Analytics, Google Tag Manager y LinkedIn Insight Tag: no utilizadas actualmente.'],
+          en: ['Meta Pixel and Conversions API (Meta Platforms, Inc.): marketing category, optional; see section 5.1.', 'Google Analytics, Google Tag Manager and LinkedIn Insight Tag: not currently used.'],
+        },
+      },
+      {
+        title: { es: '5.1 Meta Platforms, Inc. (Píxel de Meta y API de Conversiones)', en: '5.1 Meta Platforms, Inc. (Meta Pixel and Conversions API)' },
+        body: {
+          es: 'Categoría: marketing (opcional). Solo si aceptas las cookies de marketing, TDE usa el Píxel de Meta en tu navegador y la API de Conversiones desde nuestro servidor, ambos de Meta Platforms, Inc. (1 Meta Way, Menlo Park, California, EE. UU.), para: (i) medir y atribuir los resultados de nuestras campañas en Facebook e Instagram; (ii) crear audiencias para mostrar publicidad de TDE a personas que visitaron nuestro sitio o a perfiles similares; y (iii) optimizar la entrega de nuestros anuncios. Datos tratados: las cookies _fbp (identificador del navegador) y _fbc (identificador del clic en un anuncio), con una duración de hasta 90 días renovables con cada visita; tu dirección IP; el tipo de navegador y dispositivo; la página visitada, sin parámetros de consulta; y los eventos "vista de página", "vista de contenido del escáner", "solicitud de reporte" y "clic en WhatsApp". Solo si además lo autorizas de forma expresa en el formulario del escáner, enviamos a Meta tu correo electrónico transformado mediante una función de hash (SHA-256), para que Meta pueda asociar tu solicitud con tu cuenta; Meta usa ese dato para la coincidencia y lo descarta según sus condiciones. Nunca enviamos tu nombre, cargo, empresa, el sitio que escaneaste ni su resultado. Meta trata estos datos en EE. UU. y en otros países donde opera, país que la Superintendencia de Industria y Comercio reconoce con nivel adecuado de protección; con tu aceptación autorizas además expresamente esta transferencia. Meta conserva y usa los datos conforme a su Política de Privacidad (https://www.facebook.com/privacy/policy). TDE conserva el registro de tu decisión sobre cookies mientras esté vigente y hasta dos años después, para efectos probatorios. Si revocas tu autorización, TDE deja de enviar datos a Meta de inmediato y elimina las cookies _fbp y _fbc de su dominio; TDE no puede eliminar los datos ya recibidos por Meta ni las cookies que Meta instala en sus propios dominios, que puedes gestionar en la configuración de tu cuenta de Meta ("Tu actividad fuera de las tecnologías de Meta"). Para ejercer tus derechos frente a TDE escribe a pqrs@tde.com.co.',
+          en: 'Category: marketing (optional). Only if you accept marketing cookies, TDE uses the Meta Pixel in your browser and the Conversions API from our server, both provided by Meta Platforms, Inc. (USA), to measure and attribute our Facebook and Instagram campaigns, build audiences to show TDE ads, and optimize ad delivery. Data: the _fbp and _fbc cookies (up to 90 days, renewed on each visit), IP address, browser/device type, the page visited without query parameters, and the events page view, scanner content view, report request and WhatsApp click. Only if you also expressly authorize it in the scanner form, we send Meta your email address hashed with SHA-256 for matching purposes. We never send your name, job title, company, the scanned site or its result. Meta processes this data in the United States and other countries; the United States is recognized by the Colombian Data Protection Authority (SIC) as providing an adequate level of protection, and by accepting you also expressly authorize this transfer. Meta retains data under its Privacy Policy. TDE keeps a record of your cookie choice while it is valid and for up to two years afterwards as evidence. If you withdraw consent, TDE stops sending data to Meta immediately and deletes the _fbp and _fbc cookies from its domain; TDE cannot delete data already received by Meta or cookies Meta sets on its own domains, which you can manage in your Meta account settings. Contact: pqrs@tde.com.co.',
         },
       },
       {
         title: { es: '6. Autorización del Titular', en: '6. User Authorization' },
         body: {
-          es: 'Mediante la aceptación expresa del banner de cookies, la continuación de la navegación o la configuración autorizada por el usuario, este manifiesta haber leído, entendido y aceptado el uso de cookies conforme a las finalidades descritas.\n\nEl usuario podrá configurar, bloquear o eliminar las cookies desde su navegador o mediante las herramientas habilitadas en el sitio web, salvo aquellas estrictamente necesarias para el funcionamiento técnico de la plataforma.',
-          en: 'By expressly accepting the cookie banner, continuing browsing or through authorized settings, the user acknowledges having read, understood and accepted the use of cookies for the purposes described.\n\nUsers may configure, block or delete cookies through their browser or the tools available on the website, except those strictly necessary for technical platform functionality.',
+          es: 'Las cookies estrictamente necesarias se instalan porque son imprescindibles para prestar el servicio que solicitas. Las demás categorías (preferencias, analíticas y marketing) solo se activan después de que manifiestes tu autorización de forma previa, expresa e informada, haciendo clic en "Aceptar todas" o activando la categoría correspondiente y pulsando "Guardar mis preferencias" en el banner o en el centro de preferencias. Seguir navegando, desplazarse por la página o cerrar el banner no constituye autorización; mientras no tomes una decisión, solo se usan cookies necesarias. Registramos tu decisión (categorías, fecha, hora y versión de esta política) como prueba de la autorización. Puedes cambiar o revocar tu autorización en cualquier momento, de forma gratuita, desde el enlace "Configurar cookies" ubicado al pie de todas las páginas; la revocación tiene efecto inmediato para el futuro. Si modificamos las finalidades o los terceros descritos en esta política, te pediremos nuevamente tu autorización.',
+          en: 'Strictly necessary cookies are set because they are essential to provide the service you request. All other categories (preferences, analytics and marketing) are only activated after you give your prior, express and informed authorization by clicking "Accept all" or enabling the relevant category and clicking "Save my preferences" in the banner or preference center. Continuing to browse, scrolling or closing the banner does not constitute authorization; until you decide, only necessary cookies are used. We record your choice (categories, date, time and version of this policy) as proof of authorization. You may change or withdraw it at any time, free of charge, via the "Cookie settings" link at the bottom of every page; withdrawal takes effect immediately for the future. If we change the purposes or third parties described in this policy, we will ask for your authorization again.',
         },
+        action: 'cookie-settings',
       },
       {
         title: { es: '7. Transferencia Internacional de Datos', en: '7. International Data Transfer' },
-        body: {
-          es: 'Algunas cookies y herramientas de terceros utilizadas por TDE pueden implicar transferencia o transmisión internacional de datos personales hacia servidores ubicados fuera de Colombia. En tales casos, TDE adoptará las medidas razonables para verificar que dichos terceros implementen estándares adecuados de protección.',
-          en: 'Some cookies and third-party tools used by TDE may involve international transfer of personal data to servers outside Colombia. In such cases, TDE will take reasonable measures to verify that such third parties implement adequate protection standards.',
-        },
+        body: TRANSFER_TEXT,
       },
       {
         title: { es: '8. Seguridad de la Información', en: '8. Information Security' },
@@ -282,6 +294,15 @@ function PolicySection({ section, locale }: { section: typeof policies[0]['secti
       <h3 className="text-lg font-bold text-[#0f8b8d] mb-2">{section.title[locale]}</h3>
       {section.body && (
         <p className="text-gray-600 leading-relaxed whitespace-pre-line mb-2">{section.body[locale]}</p>
+      )}
+      {(section as { action?: string }).action === 'cookie-settings' && (
+        <button
+          type="button"
+          onClick={openCookieSettings}
+          className="mt-2 mb-2 h-10 px-5 rounded-xl bg-[#0f8b8d] text-white text-sm font-semibold hover:bg-[#0c7475] transition"
+        >
+          {locale === 'es' ? 'Configurar cookies' : 'Cookie settings'}
+        </button>
       )}
       {(section as { items?: { es: string[]; en: string[] } }).items && (
         <ul className="list-disc list-inside space-y-1 text-gray-600 ml-2">
@@ -323,6 +344,9 @@ function PoliticasContent() {
               <div className="mb-8 pb-4 border-b-2 border-[#1e2a52]">
                 <h2 className="text-2xl font-bold text-[#1e2a52]">{policy.title[locale]}</h2>
                 <p className="text-gray-500 mt-1">{policy.subtitle[locale]}</p>
+                {(policy as { version?: { es: string; en: string } }).version && (
+                  <p className="text-sm text-gray-500 mt-1">{(policy as { version?: { es: string; en: string } }).version![locale]}</p>
+                )}
               </div>
               <div className="space-y-8">
                 {policy.sections.map((section, i) => (

@@ -5,6 +5,7 @@ import { LanguageProvider } from "@/contexts/language";
 import LangToggle from "@/components/lang-toggle";
 import CookieConsent from "@/components/cookie-consent";
 import WhatsAppButton from "@/components/whatsapp-button";
+import MetaPixel from "@/components/meta-pixel";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -29,7 +30,6 @@ export default function RootLayout({
 }>) {
   return (
     <html
-      data-cookie-consent="true"
       lang="es"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
@@ -39,6 +39,7 @@ export default function RootLayout({
           {children}
           <WhatsAppButton />
           <CookieConsent />
+          <MetaPixel />
         </LanguageProvider>
       </body>
     </html>

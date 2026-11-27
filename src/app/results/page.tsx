@@ -10,6 +10,7 @@ import SiteHeader from '@/components/site-header';
 import SiteFooter from '@/components/site-footer';
 import LeadGate from '@/components/lead-gate';
 import LeadGateModal from '@/components/lead-gate-modal';
+import { openCookieSettings } from '@/lib/consent';
 
 import {
   Download,
@@ -120,6 +121,14 @@ function ResultsContent() {
             <span className="text-[#0f8b8d] font-semibold">
               +57 314 399 2911
             </span>
+
+            <button
+              type="button"
+              onClick={openCookieSettings}
+              className="text-gray-600 underline hover:text-[#0f8b8d] transition-colors"
+            >
+              {t('cookie_settings')}
+            </button>
           </div>
 
           <div className="hidden md:flex items-center gap-3 text-gray-600">

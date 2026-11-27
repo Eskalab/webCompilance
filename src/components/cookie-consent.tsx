@@ -1,17 +1,21 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useSyncExternalStore } from 'react';
 import { useLanguage } from '@/contexts/language';
 import { Cookie, X, ChevronDown, ChevronUp, Shield } from 'lucide-react';
-
-const STORAGE_KEY = 'cookie-consent-v2';
-
-interface CookiePreferences {
-  necessary: boolean;
-  analytics: boolean;
-  marketing: boolean;
-  preferences: boolean;
-}
+import {
+  CONSENT_CHANGE_EVENT,
+  CONSENT_STORAGE_KEY,
+  CONSENT_VERSION,
+  LEGACY_CONSENT_KEYS,
+  OPEN_COOKIE_SETTINGS_EVENT,
+  readConsent,
+  subscribeConsent,
+  type ConsentMethod,
+  type CookieCategories as CookiePreferences,
+  type StoredConsent,
+} from '@/lib/consent';
+import { clearMetaCookies, newEventId } from '@/lib/meta/client';
 
 const DEFAULT_PREFS: CookiePreferences = {
   necessary: true,
@@ -37,8 +41,8 @@ const CATEGORIES = {
     always: false,
   },
   marketing: {
-    es: { name: 'Marketing y publicidad', desc: 'Estas cookies pueden ser establecidas a través de nuestro sitio por nuestros socios publicitarios. Pueden ser utilizadas para construir un perfil de tus intereses y mostrarte anuncios relevantes.' },
-    en: { name: 'Marketing & advertising', desc: 'These cookies may be set through our site by our advertising partners to build a profile of your interests and show you relevant adverts on other sites.' },
+    es: { name: 'Marketing y publicidad', desc: 'Opcionales. Si las activas, cargamos el Píxel de Meta y usamos la API de Conversiones de Meta Platforms, Inc. para medir la efectividad de nuestros anuncios en Facebook e Instagram, saber qué páginas de nuestro sitio visitas y cuándo nos contactas o solicitas un reporte, y mostrarte publicidad de TDE. Se guardan en tu navegador las cookies _fbp y _fbc (hasta 90 días) y se envían a Meta, que procesa los datos en EE. UU. y otros países, identificadores de tu navegador, tu dirección IP y las páginas visitadas, sin parámetros que te identifiquen. Si las desactivas, dejamos de enviar datos a Meta desde ese momento.' },
+    en: { name: 'Marketing & advertising', desc: "Optional. If enabled, we load the Meta Pixel and use Meta Platforms, Inc.'s Conversions API to measure the effectiveness of our ads on Facebook and Instagram, learn which pages of our site you visit and when you contact us or request a report, and show you TDE ads. The _fbp and _fbc cookies are stored in your browser (up to 90 days), and browser identifiers, your IP address and the pages you visit, without identifying parameters, are sent to Meta, which processes them in the United States and other countries. If you disable them, we stop sending data to Meta from that moment." },
     always: false,
   },
 };
@@ -113,46 +117,94 @@ function CategoryRow({
 }
 
 export default function CookieConsent() {
-  const [visible, setVisible] = useState(false);
+  // En servidor se asume decisión tomada (banner oculto) para no romper la hidratación.
+  const hasDecision = useSyncExternalStore(subscribeConsent, () => readConsent() !== null, () => true);
+  const visible = !hasDecision;
   const [modalOpen, setModalOpen] = useState(false);
   const [prefs, setPrefs] = useState<CookiePreferences>(DEFAULT_PREFS);
   const { locale } = useLanguage();
 
   useEffect(() => {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (!stored) {
-      setVisible(true);
+    // Solo vale una decisión con la versión vigente (REQ-L-12): v2 o anteriores se ignoran
+    // (readConsent devuelve null y el banner aparece).
+    function openSettings() {
+      const current = readConsent();
+      setPrefs(current ? {
+        necessary: true,
+        analytics: current.analytics,
+        marketing: current.marketing,
+        preferences: current.preferences,
+      } : DEFAULT_PREFS);
+      setModalOpen(true);
     }
+    window.addEventListener(OPEN_COOKIE_SETTINGS_EVENT, openSettings);
+    return () => window.removeEventListener(OPEN_COOKIE_SETTINGS_EVENT, openSettings);
   }, []);
 
-  function save(p: CookiePreferences) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(p));
-    setVisible(false);
+  function save(p: CookiePreferences, method: ConsentMethod) {
+    const previous = readConsent();
+    const record: StoredConsent = {
+      necessary: true,
+      analytics: p.analytics,
+      marketing: p.marketing,
+      preferences: p.preferences,
+      version: CONSENT_VERSION,
+      timestamp: new Date().toISOString(),
+      locale,
+      method,
+      consentId: newEventId(),
+    };
+    try {
+      localStorage.setItem(CONSENT_STORAGE_KEY, JSON.stringify(record));
+      for (const k of LEGACY_CONSENT_KEYS) localStorage.removeItem(k);
+    } catch {
+      // almacenamiento bloqueado: la decisión vale solo para esta vista
+    }
+
+    // Registro en servidor (prueba de la autorización). keepalive: sobrevive a la recarga.
+    try {
+      void fetch('/api/consent', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        keepalive: true,
+        body: JSON.stringify(record),
+      }).catch(() => {});
+    } catch {
+      // best-effort
+    }
+
     setModalOpen(false);
+    window.dispatchEvent(new CustomEvent<StoredConsent>(CONSENT_CHANGE_EVENT, { detail: record }));
+
+    // Revocación de Marketing (REQ-L-07): borrar _fbp/_fbc y recargar para descargar fbevents.js.
+    if (previous?.marketing && !record.marketing) {
+      clearMetaCookies();
+      window.setTimeout(() => window.location.reload(), 150);
+    }
   }
 
   function handleAcceptAll() {
-    save({ necessary: true, analytics: true, marketing: true, preferences: true });
+    save({ necessary: true, analytics: true, marketing: true, preferences: true }, 'accept_all');
   }
 
   function handleRejectAll() {
-    save({ necessary: true, analytics: false, marketing: false, preferences: false });
+    save({ necessary: true, analytics: false, marketing: false, preferences: false }, 'reject_all');
   }
 
   function handleSavePrefs() {
-    save(prefs);
+    save(prefs, 'custom');
   }
 
   function updatePref(key: CategoryKey, val: boolean) {
     setPrefs((p) => ({ ...p, [key]: val }));
   }
 
-  if (!visible) return null;
+  if (!visible && !modalOpen) return null;
 
   const copy = {
     banner: {
-      es: 'Utilizamos cookies propias y de terceros para mejorar tu experiencia, analizar el tráfico y personalizar el contenido. Puedes aceptarlas todas, rechazarlas o configurarlas según tus preferencias.',
-      en: 'We use first and third-party cookies to improve your experience, analyze traffic and personalize content. You can accept all, reject all, or manage your preferences.',
+      es: 'Usamos cookies propias, necesarias para que el sitio funcione, y, solo si lo aceptas, cookies y tecnologías de terceros para analizar el tráfico y para publicidad: con Meta (Facebook e Instagram) medimos nuestras campañas y te mostramos anuncios de TDE, lo que implica enviar datos a EE. UU. Puedes aceptarlas todas, rechazarlas o configurarlas, y cambiar tu decisión cuando quieras desde "Configurar cookies" al pie de cada página.',
+      en: 'We use our own cookies, which are necessary for the site to work, and, only if you agree, third-party cookies and technologies for analytics and advertising: with Meta (Facebook and Instagram) we measure our campaigns and show you TDE ads, which involves sending data to the United States. You can accept all, reject all or manage them, and change your choice at any time via "Cookie settings" at the bottom of every page.',
     },
     policy: { es: 'Política de cookies', en: 'Cookie policy' },
     acceptAll: { es: 'Aceptar todas', en: 'Accept all' },
@@ -169,6 +221,7 @@ export default function CookieConsent() {
   return (
     <>
       {/* Banner */}
+      {visible && (
       <div className="fixed bottom-0 inset-x-0 z-[100] p-4 sm:p-6">
         <div className="max-w-5xl mx-auto bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden">
           <div className="flex items-start gap-4 p-5 sm:p-6">
@@ -193,7 +246,7 @@ export default function CookieConsent() {
             </button>
             <button
               onClick={handleRejectAll}
-              className="h-10 px-5 rounded-xl border border-gray-300 text-gray-600 text-sm font-medium hover:bg-gray-50 transition order-2"
+              className="h-10 px-6 rounded-xl bg-[#0f8b8d] text-white text-sm font-semibold hover:bg-[#0c7475] transition order-2"
             >
               {copy.rejectAll[locale]}
             </button>
@@ -206,6 +259,7 @@ export default function CookieConsent() {
           </div>
         </div>
       </div>
+      )}
 
       {/* Modal de configuración */}
       {modalOpen && (

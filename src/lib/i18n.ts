@@ -188,29 +188,35 @@ export const translations = {
     es: 'Error al enviar. Intenta de nuevo.',
     en: 'Error sending. Please try again.',
   },
-  terms_checkbox: {
-    es: 'Acepto los',
-    en: 'I accept the',
-  },
-  terms_link: {
-    es: 'términos y condiciones',
-    en: 'terms and conditions',
-  },
-  error_terms: {
-    es: 'Debes aceptar los términos y condiciones',
-    en: 'You must accept the terms and conditions',
-  },
+  // Casillas del formulario del escáner (textos del documento legal, sección 3.3).
+  // Si cambian, subir LEAD_CONSENT_TEXT_VERSION en src/lib/consent.ts.
   data_checkbox: {
-    es: 'Acepto el',
-    en: 'I accept the',
+    es: 'Autorizo a Transformación Digital Empresarial – TDE a tratar mi nombre, cargo, correo y sector para enviarme el reporte del escáner, contactarme sobre él y enviarme información de sus servicios, conforme a su',
+    en: 'I authorize Transformación Digital Empresarial – TDE to process my name, job title, email and sector to send me the scanner report, contact me about it and send me information about its services, under its',
   },
   data_link: {
-    es: 'manejo de datos personales',
-    en: 'handling of my personal data',
+    es: 'Política de Tratamiento de Datos Personales',
+    en: 'Personal Data Policy',
+  },
+  data_checkbox_after: {
+    es: '. Puedo consultar, actualizar, suprimir mis datos o revocar esta autorización en pqrs@tde.com.co.',
+    en: '. I may access, update, delete my data or withdraw this authorization at pqrs@tde.com.co.',
   },
   error_data: {
-    es: 'Debes aceptar el manejo de datos personales',
-    en: 'You must accept the handling of personal data',
+    es: 'Debes autorizar el tratamiento de tus datos personales',
+    en: 'You must authorize the processing of your personal data',
+  },
+  ads_meta_checkbox: {
+    es: '(Opcional) Autorizo a TDE a enviar mi correo electrónico, transformado de forma irreversible mediante una función de hash (SHA-256), a Meta Platforms, Inc. (Facebook e Instagram), en Estados Unidos, para medir la efectividad de sus anuncios y mostrarme publicidad de TDE en esas plataformas. Puedo revocar esta autorización en cualquier momento en pqrs@tde.com.co.',
+    en: '(Optional) I authorize TDE to send my email address, irreversibly transformed using a hash function (SHA-256), to Meta Platforms, Inc. (Facebook and Instagram) in the United States, to measure the effectiveness of its ads and show me TDE advertising on those platforms. I may withdraw this authorization at any time at pqrs@tde.com.co.',
+  },
+  ads_meta_link: {
+    es: 'Más información',
+    en: 'Learn more',
+  },
+  cookie_settings: {
+    es: 'Configurar cookies',
+    en: 'Cookie settings',
   },
 
   // Footer

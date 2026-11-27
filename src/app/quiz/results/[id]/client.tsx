@@ -4,6 +4,7 @@ import { useLanguage } from '@/contexts/language';
 import SiteHeader from '@/components/site-header';
 import QuizSemaforo from '@/components/quiz/quiz-semaforo';
 import { ShieldCheck } from 'lucide-react';
+import { openCookieSettings } from '@/lib/consent';
 
 interface Props {
   score: number;
@@ -49,6 +50,13 @@ export default function QuizResultClient({ score, level }: Props) {
       <footer className="bg-[#eef1f4] border-t border-gray-200">
         <div className="max-w-7xl mx-auto px-6 py-16 text-center text-gray-500 text-sm">
           <p>{t('footer')}</p>
+          <button
+            type="button"
+            onClick={openCookieSettings}
+            className="mt-3 underline hover:text-[#0f8b8d] transition-colors"
+          >
+            {t('cookie_settings')}
+          </button>
         </div>
       </footer>
     </main>

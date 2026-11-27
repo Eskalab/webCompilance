@@ -1,5 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
+import { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/db';
+import { isValidConsentProof, LEAD_CONSENT_TEXT_VERSION } from '@/lib/consent';
+import { buildCapiEvent, isCapiEnabled, isSameOrigin, sendCapiEvent } from '@/lib/meta/capi';
 import { SECTORS } from '@/lib/sectors';
 import { getLogoBase64 } from '@/lib/logo';
 import { getICDLevel } from '@/lib/scanner/icd';
@@ -20,18 +23,30 @@ const scoreConfig = (score: number) => {
 };
 
 export async function POST(request: NextRequest) {
-  let body: { name?: string; position?: string; email?: string; sector?: string; scanId?: string; url?: string; score?: number };
+  let body: {
+    name?: string; position?: string; email?: string; sector?: string; scanId?: string; url?: string; score?: number;
+    acceptedData?: boolean; acceptedAdsMeta?: boolean;
+    meta?: { eventId?: string; eventSourceUrl?: string; consent?: unknown };
+  };
   try {
     body = await request.json();
   } catch {
     return NextResponse.json({ error: 'Invalid JSON body.' }, { status: 400 });
   }
 
-  const { name, position, email, sector, scanId, url, score } = body;
+  const { name, position, email, sector, scanId, url, score, meta } = body;
 
   if (!email || !email.includes('@')) {
     return NextResponse.json({ error: 'Valid email is required.' }, { status: 400 });
   }
+  // REQ-L-15: la autorización de tratamiento es obligatoria también en servidor.
+  if (body.acceptedData !== true) {
+    return NextResponse.json({ error: 'Personal data authorization is required.' }, { status: 400 });
+  }
+  // Casilla opcional de publicidad con Meta: solo cuenta si es exactamente true.
+  const acceptedAdsMeta = body.acceptedAdsMeta === true;
+  const cookieConsent = isValidConsentProof(meta?.consent) ? meta!.consent as { consentId: string; version: string } : null;
+  const now = new Date();
 
   // Guardamos la etiqueta legible del sector en vez del código interno
   const sectorLabel = sector ? (SECTORS.find((s) => s.value === sector)?.es ?? sector) : null;
@@ -42,19 +57,53 @@ export async function POST(request: NextRequest) {
   const country = request.headers.get('x-vercel-ip-country') ?? null;
 
   // Persist lead to DB
-  await prisma.lead.create({
-    data: {
-      email,
-      name: name ?? null,
-      position: position ?? null,
-      sector: sectorLabel,
-      city,
-      country,
-      scanId: scanId ?? null,
-      url: url ?? null,
-      score: score ?? null,
-    },
-  });
+  const baseData = {
+    email,
+    name: name ?? null,
+    position: position ?? null,
+    sector: sectorLabel,
+    city,
+    country,
+    scanId: scanId ?? null,
+    url: url ?? null,
+    score: score ?? null,
+  };
+  try {
+    await prisma.lead.create({
+      data: {
+        ...baseData,
+        consentDataAt: now,
+        consentAdsMetaAt: acceptedAdsMeta ? now : null,
+        consentTextVersion: LEAD_CONSENT_TEXT_VERSION,
+        cookieConsentId: cookieConsent?.consentId ?? null,
+      },
+    });
+  } catch (err) {
+    // Si la migración 20261127120000_add_consent_records aún no se aplicó (P2022: columna
+    // inexistente) se guarda el lead sin los campos de consentimiento para no perderlo.
+    const missingColumn =
+      (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2022') ||
+      (err instanceof Error && /column .* does not exist|consent_(data|ads_meta)_at|consent_text_version|cookie_consent_id/i.test(err.message));
+    if (missingColumn) {
+      console.error('[lead] consent columns missing: apply prisma migration 20261127120000_add_consent_records');
+      await prisma.lead.create({ data: baseData });
+    } else {
+      throw err;
+    }
+  }
+
+  // CAPI Lead (REQ-L-14): solo con consentimiento de marketing vigente. El correo hasheado va
+  // únicamente si además la casilla opcional de publicidad está marcada.
+  if (cookieConsent && isCapiEnabled() && isSameOrigin(request) && typeof meta?.eventId === 'string' && /^[\w-]{8,64}$/.test(meta.eventId)) {
+    const event = buildCapiEvent({
+      request,
+      eventName: 'Lead',
+      eventId: meta.eventId,
+      eventSourceUrl: meta.eventSourceUrl,
+      email: acceptedAdsMeta ? email : null,
+    });
+    after(() => sendCapiEvent(event, cookieConsent));
+  }
 
   const apiKey = process.env.BREVO_API_KEY;
   if (!apiKey) return NextResponse.json({ success: true });

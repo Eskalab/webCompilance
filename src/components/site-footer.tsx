@@ -1,6 +1,7 @@
 'use client';
 
 import { useLanguage } from '@/contexts/language';
+import { openCookieSettings } from '@/lib/consent';
 
 export default function SiteFooter() {
   const { t, locale } = useLanguage();
@@ -45,6 +46,13 @@ export default function SiteFooter() {
               <a href="/politicas" className="block text-white/70 hover:text-white transition-colors">
                 {locale === 'es' ? 'Política de privacidad' : 'Privacy Policy'}
               </a>
+              <button
+                type="button"
+                onClick={openCookieSettings}
+                className="block text-left text-white/70 hover:text-white transition-colors"
+              >
+                {t('cookie_settings')}
+              </button>
             </div>
           </div>
 
