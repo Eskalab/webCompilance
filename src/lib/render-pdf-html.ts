@@ -97,6 +97,7 @@ export function renderPdfHtml(scan: ScanResponse, lang: Locale): string {
         <div>
           <p class="k">${es ? 'Por qué importa' : 'Why it matters'}</p>
           <p class="v">${es ? copy.why.es : copy.why.en}</p>
+          ${copy.sources ? `<p class="v" style="margin-top:4px;font-size:.9em">${es ? 'Fuentes: ' : 'Sources: '}${copy.sources.map((s) => `<a href="${s.url}" style="color:#0f8b8d">${es ? s.label.es : s.label.en}</a>`).join(' · ')}</p>` : ''}
         </div>
       </div>
       <div class="rec">

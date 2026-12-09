@@ -121,7 +121,7 @@ export interface ICDArea {
 // legal_pages se mantiene por scans cacheados anteriores al split en data_rights/cookie_policy
 export const ICD_AREAS: ICDArea[] = [
   { id: 'privacidad', nameEs: 'Privacidad', nameEn: 'Privacy', checkIds: ['privacy_policy', 'data_rights', 'legal_pages'] },
-  { id: 'seguridad', nameEs: 'Seguridad del sitio', nameEn: 'Site security', checkIds: ['ssl', 'mixed_content', 'form_security', 'security_headers'] },
+  { id: 'seguridad', nameEs: 'Seguridad del sitio', nameEn: 'Site security', checkIds: ['ssl', 'pq_tls', 'mixed_content', 'form_security', 'security_headers'] },
   { id: 'cookies', nameEs: 'Cookies', nameEn: 'Cookies', checkIds: ['cookie_banner', 'cookie_policy'] },
   { id: 'transparencia', nameEs: 'Transparencia', nameEn: 'Transparency', checkIds: ['third_party', 'forms_consent'] },
 ];

@@ -21,6 +21,8 @@ export interface FindingCopy {
   norm: { es: string; en: string };
   recOk: { es: string; en: string };
   recBad: { es: string; en: string };
+  /** Documentos oficiales que respaldan el "por qué importa" (se muestran como enlaces). */
+  sources?: { label: { es: string; en: string }; url: string }[];
 }
 
 // Copy ejecutivo por check: sin tecnicismos ni evidencia, apto para gerencia.
@@ -191,6 +193,51 @@ export const FINDINGS: Record<string, FindingCopy> = {
     recBad: {
       es: 'Implementar un certificado de seguridad para que toda la comunicación del sitio viaje cifrada.',
       en: 'Implement a security certificate so all site communication travels encrypted.',
+    },
+  },
+  pq_tls: {
+    title: { es: 'Cifrado Post-Cuántico', en: 'Post-Quantum Encryption' },
+    detectedOk: {
+      es: 'El sitio protege sus conexiones con cifrado post-cuántico, el estándar que la NSA pidió adoptar de inmediato.',
+      en: 'The site protects its connections with post-quantum encryption, the standard the NSA has called to adopt immediately.',
+    },
+    detectedBad: {
+      es: 'El sitio cifra sus conexiones solo con algoritmos clásicos, los que la NSA pidió reemplazar de inmediato. La información de sus clientes queda expuesta desde ya.',
+      en: 'The site encrypts its connections with classical algorithms only, the ones the NSA has called to replace immediately. Its customers\' information is exposed right now.',
+    },
+    why: {
+      es: 'El 2 de diciembre de 2026 la NSA (Agencia de Seguridad Nacional de EE. UU.) pidió acelerar de inmediato la migración a criptografía post-cuántica, empezando por servidores con TLS 1.3 e intercambio de claves post-cuántico. Ese mismo día, Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI y otras empresas instaron públicamente a todas las organizaciones a migrar cuanto antes.',
+      en: 'On December 2, 2026, the NSA (U.S. National Security Agency) called for immediately accelerating the migration to post-quantum cryptography, starting with servers running TLS 1.3 with post-quantum key exchange. The same day, Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and other companies publicly urged all organizations to migrate as soon as possible.',
+    },
+    norm: {
+      es: 'Recomendación NSA (dic. 2026) · ISO/IEC 27001',
+      en: 'NSA guidance (Dec. 2026) · ISO/IEC 27001',
+    },
+    sources: [
+      {
+        label: { es: 'NSA: comunicado (2 dic. 2026)', en: 'NSA: press release (Dec. 2, 2026)' },
+        url: 'https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/',
+      },
+      {
+        label: { es: 'NSA: aviso técnico (PDF)', en: 'NSA: technical advisory (PDF)' },
+        url: 'https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF',
+      },
+      {
+        label: { es: 'Declaración conjunta de las tecnológicas', en: 'Joint statement by tech companies' },
+        url: 'https://openai.com/index/joint-statement-post-quantum-cryptography/',
+      },
+      {
+        label: { es: 'Cloudflare en X', en: 'Cloudflare on X' },
+        url: 'https://x.com/Cloudflare/status/2128331729010115041',
+      },
+    ],
+    recOk: {
+      es: 'Verificar periódicamente que el cifrado post-cuántico siga activo.',
+      en: 'Periodically verify that post-quantum encryption remains active.',
+    },
+    recBad: {
+      es: 'Atender esta brecha de inmediato. Es grave y el equipo de TDE puede revisarla contigo.',
+      en: 'Address this gap immediately. It is serious, and the TDE team can review it with you.',
     },
   },
   mixed_content: {

@@ -2,6 +2,7 @@ import { ScanContext, LinkInfo } from './types';
 import { htmlToText, documentText } from './legal/html-to-text';
 import { isPdf, extractPdfText } from './pdf';
 import { renderPage } from './render';
+import { probePqTls } from './tls-probe';
 
 function countAnchors(html: string): number {
   return (html.match(/<a\b/gi) ?? []).length;
@@ -60,6 +61,13 @@ export async function buildContext(targetUrl: string): Promise<ScanContext> {
   }
 
   const origin = new URL(finalUrl).origin;
+
+  // Sonda post-cuántica en paralelo con el resto de descargas (no alarga el escaneo).
+  const finalParsed = new URL(finalUrl);
+  const tlsProbePromise =
+    finalParsed.protocol === 'https:'
+      ? probePqTls(finalParsed.hostname, { port: Number(finalParsed.port) || 443 })
+      : Promise.resolve(null);
 
   const [robotsRes, sitemapRes] = await Promise.allSettled([
     fetchWithTimeout(`${origin}/robots.txt`, TIMEOUT_OTHER),
@@ -135,6 +143,8 @@ export async function buildContext(targetUrl: string): Promise<ScanContext> {
     }
   }
 
+  const tlsProbe = await tlsProbePromise;
+
   return {
     url: finalUrl,
     html,
@@ -145,6 +155,7 @@ export async function buildContext(targetUrl: string): Promise<ScanContext> {
     allLinks,
     fetchErrors: errors,
     responseHeaders,
+    tlsProbe,
   };
 }
 

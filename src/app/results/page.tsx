@@ -333,6 +333,19 @@ function ResultsContent() {
                       <div>
                         <p className="text-[10px] font-extrabold uppercase tracking-[1.4px] text-gray-400 mb-1">{es ? 'Por qué importa' : 'Why it matters'}</p>
                         <p className="text-[13px] text-[#414b5f] leading-relaxed">{es ? copy.why.es : copy.why.en}</p>
+                        {copy.sources && (
+                          <p className="mt-2 text-[12px] leading-relaxed">
+                            <span className="text-gray-400">{es ? 'Fuentes: ' : 'Sources: '}</span>
+                            {copy.sources.map((s, si) => (
+                              <span key={s.url}>
+                                {si > 0 && <span className="text-gray-300"> · </span>}
+                                <a href={s.url} target="_blank" rel="noopener noreferrer" className="text-[#0f8b8d] underline hover:text-[#0c7475]">
+                                  {es ? s.label.es : s.label.en}
+                                </a>
+                              </span>
+                            ))}
+                          </p>
+                        )}
                       </div>
                     </div>
                     <div className="mt-4 bg-[#f4f9f9] border border-[#dcecec] rounded-[14px] px-4 py-3 relative overflow-hidden flex gap-5 items-start justify-between">

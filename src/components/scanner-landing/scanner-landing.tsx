@@ -67,7 +67,7 @@ const content = {
   fineSource: { es: 'Ley 1581 de 2012, artículo 23.', en: 'Law 1581 of 2012, article 23.' },
 
   checksLabel: { es: 'Qué revisamos', en: 'What we check' },
-  checksTitle: { es: '10 controles en 4 áreas', en: '10 controls in 4 areas' },
+  checksTitle: { es: '11 controles en 4 áreas', en: '11 controls in 4 areas' },
   checksDesc: {
     es: 'Analizamos la parte pública de tu sitio, la misma que ven tus clientes y la autoridad.',
     en: 'We analyze the public side of your site, the same one your customers and the authority see.',
@@ -108,7 +108,7 @@ const content = {
   ] as L[],
   includesFull: { es: 'Con tus datos de contacto', en: 'With your contact details' },
   includesFullItems: [
-    { es: 'Qué encontramos en cada uno de los 10 controles', en: 'What we found in each of the 10 controls' },
+    { es: 'Qué encontramos en cada uno de los 11 controles', en: 'What we found in each of the 11 controls' },
     { es: 'Recomendaciones para corregirlo', en: 'Recommendations to fix it' },
     { es: 'Informe ejecutivo en PDF para compartir con tu equipo', en: 'Executive PDF report to share with your team' },
   ] as L[],
@@ -185,6 +185,7 @@ const AREA_INFO: Record<string, { icon: typeof ShieldCheck; checks: L[] }> = {
     icon: Lock,
     checks: [
       { es: 'Certificado SSL / HTTPS', en: 'SSL / HTTPS certificate' },
+      { es: 'Cifrado post-cuántico (TLS 1.3)', en: 'Post-quantum encryption (TLS 1.3)' },
       { es: 'Contenido mixto', en: 'Mixed content' },
       { es: 'Seguridad de formularios', en: 'Form security' },
       { es: 'Cabeceras de seguridad', en: 'Security headers' },

@@ -1,3 +1,5 @@
+import type { TlsProbeResult } from './tls-probe';
+
 export interface ScanContext {
   url: string;
   html: string;
@@ -8,6 +10,8 @@ export interface ScanContext {
   allLinks: LinkInfo[];
   fetchErrors: string[];
   responseHeaders: Record<string, string>;
+  /** Intercambio de claves TLS del host final; null si el sitio no usa HTTPS */
+  tlsProbe: TlsProbeResult | null;
 }
 
 export interface LinkInfo {
