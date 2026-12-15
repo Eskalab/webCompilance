@@ -7,11 +7,21 @@ export interface ScanContext {
   sitemapUrls: string[];
   privacyPolicyContent: string;
   privacyPolicyUrl: string | null;
+  /** Otros documentos de la política enlazados desde la página (texto legible o '') */
+  extraPolicyDocs?: ExtraPolicyDoc[];
   allLinks: LinkInfo[];
   fetchErrors: string[];
   responseHeaders: Record<string, string>;
   /** Intercambio de claves TLS del host final; null si el sitio no usa HTTPS */
   tlsProbe: TlsProbeResult | null;
+}
+
+export interface ExtraPolicyDoc {
+  url: string;
+  /** false si no se pudo descargar */
+  fetched: boolean;
+  /** Texto legible del documento; '' si es un PDF escaneado (imagen) o no se descargó */
+  text: string;
 }
 
 export interface LinkInfo {

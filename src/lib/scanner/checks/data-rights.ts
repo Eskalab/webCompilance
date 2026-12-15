@@ -1,4 +1,8 @@
 import { Check, CheckResult, ScanContext } from '../types';
+import { documentText } from '../legal/html-to-text';
+
+// Menos texto que esto = documento ilegible (PDF escaneado como imagen).
+const MIN_READABLE_LENGTH = 200;
 
 // Página o sección de derechos del titular (habeas data / derechos ARCO).
 // Fundamento: Ley 1581/2012 art. 8 y Decreto 1377/2013 art. 13 num. 3.
@@ -89,6 +93,54 @@ export const dataRightsCheck: Check = {
         tier: this.tier,
         weight: this.weight,
         meta: { foundInPolicy: true },
+      };
+    }
+
+    // 3. Derechos dentro de otro documento de la política (p. ej. la Política de
+    //    tratamiento en PDF aparte de la página de privacidad)
+    const extraDocs = context.extraPolicyDocs ?? [];
+    const docWithRights = extraDocs.find((d) => {
+      const lower = d.text.toLowerCase();
+      return POLICY_CONTENT_KEYWORDS.some((kw) => lower.includes(kw));
+    });
+    if (docWithRights) {
+      return {
+        checkId: this.id,
+        status: 'warn',
+        label: this.label,
+        labelEs: 'Derechos del Titular (Habeas Data)',
+        details: `Data subject rights are mentioned in a policy document (${docWithRights.url}), but there is no dedicated page or visible link explaining how to exercise them.`,
+        detailsEs: `Los derechos del titular se mencionan en un documento de tu política (${docWithRights.url}), pero no hay una página dedicada o enlace visible que explique cómo ejercerlos.`,
+        suggestion: 'Add a dedicated section or page explaining how data subjects can exercise their rights (access, correction, deletion, revocation) and through which channel, with the legal response times (10/15 business days).',
+        suggestionEs: 'Agrega una sección o página dedicada que explique cómo el titular puede ejercer sus derechos (conocer, actualizar, rectificar, suprimir, revocar) y por qué canal, con los plazos legales de respuesta (10/15 días hábiles).',
+        tier: this.tier,
+        weight: this.weight,
+        meta: { foundInPolicy: true, documentUrl: docWithRights.url },
+      };
+    }
+
+    // 4. Hay un documento de política que no se puede leer (PDF escaneado como
+    //    imagen): no afirmamos que falten los derechos, decimos que no se pudo verificar.
+    const policyIsUnreadablePdf =
+      !!context.privacyPolicyUrl &&
+      /\.pdf(?:$|\?)/i.test(context.privacyPolicyUrl) &&
+      documentText(privacyPolicyContent).length < MIN_READABLE_LENGTH;
+    const unreadableDoc = policyIsUnreadablePdf
+      ? context.privacyPolicyUrl!
+      : extraDocs.find((d) => d.fetched && d.text.trim().length < MIN_READABLE_LENGTH)?.url;
+    if (unreadableDoc) {
+      return {
+        checkId: this.id,
+        status: 'warn',
+        label: this.label,
+        labelEs: 'Derechos del Titular (Habeas Data)',
+        details: `Your site links a policy document (${unreadableDoc}) that cannot be read as text (for example, a scanned PDF), so we could not verify whether it explains data subject rights. A scanned document is also hard to read for people and assistive technologies.`,
+        detailsEs: `Tu sitio enlaza un documento de la política (${unreadableDoc}) que no se puede leer como texto (por ejemplo, un PDF escaneado), así que no pudimos verificar si explica los derechos del titular. Un documento escaneado también es difícil de leer para las personas y las tecnologías de asistencia.`,
+        suggestion: 'Publish the policy as text (a web page or a text PDF) and add a visible section explaining how data subjects can exercise their rights and through which channel.',
+        suggestionEs: 'Publica la política como texto (página web o PDF con texto) y agrega una sección visible que explique cómo el titular puede ejercer sus derechos y por qué canal.',
+        tier: this.tier,
+        weight: this.weight,
+        meta: { unreadableDocument: unreadableDoc },
       };
     }
 

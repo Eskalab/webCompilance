@@ -36,7 +36,8 @@ const CACHE_TTL_MS = 6 * 60 * 60 * 1000; // 6 hours
 // invalida el cache automáticamente (los scans viejos quedan bajo otra key).
 // v3: curva exponencial (ICD) — los scores lineales cacheados quedan obsoletos.
 // v4: control de cifrado post-cuántico (pq_tls, X25519MLKEM768).
-export const ENGINE_VERSION = 4;
+// v5: data_rights lee otros documentos de la política y no da "fail" si el documento es ilegible.
+export const ENGINE_VERSION = 5;
 
 export async function runScan(url: string): Promise<ScanResponse> {
   const cacheKey = createHash('sha256').update(`${url}#v${ENGINE_VERSION}`).digest('hex').slice(0, 12);

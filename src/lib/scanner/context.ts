@@ -1,4 +1,4 @@
-import { ScanContext, LinkInfo } from './types';
+import { ScanContext, LinkInfo, ExtraPolicyDoc } from './types';
 import { htmlToText, documentText } from './legal/html-to-text';
 import { isPdf, extractPdfText } from './pdf';
 import { renderPage } from './render';
@@ -106,6 +106,11 @@ export async function buildContext(targetUrl: string): Promise<ScanContext> {
       if (privacyUrl) errors.push('Homepage rendered to find policy link (JS footer)');
     }
   }
+  // Otros documentos de la política (p. ej. "Política de tratamiento de datos" en
+  // PDF aparte de la página de privacidad): se leen en paralelo para no reportar
+  // como ausente algo que vive en otro documento.
+  const extraPolicyDocsPromise = fetchExtraPolicyDocs(allLinks, origin, privacyUrl);
+
   let privacyPolicyContent = '';
   if (privacyUrl) {
     try {
@@ -144,6 +149,7 @@ export async function buildContext(targetUrl: string): Promise<ScanContext> {
   }
 
   const tlsProbe = await tlsProbePromise;
+  const extraPolicyDocs = (await extraPolicyDocsPromise).filter((d) => d.url !== privacyUrl);
 
   return {
     url: finalUrl,
@@ -152,6 +158,7 @@ export async function buildContext(targetUrl: string): Promise<ScanContext> {
     sitemapUrls,
     privacyPolicyContent,
     privacyPolicyUrl: privacyUrl,
+    extraPolicyDocs,
     allLinks,
     fetchErrors: errors,
     responseHeaders,
@@ -434,6 +441,43 @@ function scorePolicyLink(link: LinkInfo, origin: string): number {
     /* href inválido: sin penalización de dominio */
   }
   return score;
+}
+
+const MAX_EXTRA_POLICY_DOCS = 2;
+
+/**
+ * Descarga hasta 2 documentos de política adicionales (mismo dominio, título fuerte)
+ * distintos de la política principal. text = texto legible ('' si es un PDF
+ * escaneado o no se pudo descargar: en ese caso fetched dice cuál de los dos).
+ */
+async function fetchExtraPolicyDocs(
+  links: LinkInfo[],
+  origin: string,
+  privacyUrl: string | null,
+): Promise<ExtraPolicyDoc[]> {
+  const seen = new Set<string>(privacyUrl ? [privacyUrl] : []);
+  const candidates: string[] = [];
+  for (const link of links) {
+    const text = link.text.toLowerCase();
+    if (!STRONG_TEXT_KEYWORDS.some((kw) => text.includes(kw))) continue;
+    const url = resolveUrl(link.href, origin);
+    try {
+      if (new URL(url).host !== new URL(origin).host) continue;
+    } catch {
+      continue;
+    }
+    if (NON_POLICY_PATH.test(url) || seen.has(url)) continue;
+    seen.add(url);
+    candidates.push(url);
+    if (candidates.length >= MAX_EXTRA_POLICY_DOCS) break;
+  }
+  const results = await Promise.allSettled(candidates.map((u) => fetchWithTimeout(u, TIMEOUT_OTHER)));
+  return candidates.map((url, i) => {
+    const r = results[i];
+    return r.status === 'fulfilled'
+      ? { url, fetched: true, text: documentText(r.value) }
+      : { url, fetched: false, text: '' };
+  });
 }
 
 function findPrivacyPolicyUrl(
