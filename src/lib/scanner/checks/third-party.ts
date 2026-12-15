@@ -1,60 +1,83 @@
 import { Check, CheckResult, ScanContext } from '../types';
+import { policyBodyText } from '../legal/html-to-text';
 
 interface ServiceConfig {
   scripts: string[];
-  keywords: string[];
+  /**
+   * Cómo puede nombrar la política a este servicio (o a su empresa), sobre el
+   * TEXTO que lee una persona. Sin palabras genéricas como "analítica": decir
+   * "usamos herramientas de analítica" no informa a quién se entregan los datos.
+   */
+  names: RegExp;
   country: string;
 }
+
+// "Google" a secas cuenta (nombra a la empresa que recibe los datos), salvo
+// cuando es un producto que no tiene que ver con el rastreo: el navegador (las
+// políticas explican cómo borrar cookies "en Google Chrome"), el mapa del pie,
+// un televisor del menú de una tienda ("Google TV") o la red social Google Plus.
+const GOOGLE =
+  /\bgoogle\b(?!\s*(?:chrome|maps|play|fonts|drive|meet|forms|docs|workspace|tv|home|nest|plus|\+|pixel|store|pay|wallet|cloud|earth|translate|traductor)\b)|google\s+analytics|google\s+tag\s+manager/;
 
 const KNOWN_SERVICES: Record<string, ServiceConfig> = {
   'Google Analytics': {
     scripts: ['google-analytics.com', 'googletagmanager.com', 'gtag/js', 'ga.js', 'analytics.js'],
-    keywords: ['google analytics', 'google tag manager', 'analítica', 'analytics'],
+    names: GOOGLE,
     country: 'United States',
   },
   'Facebook Pixel': {
     scripts: ['connect.facebook.net', 'fbevents.js', 'facebook.com/tr'],
-    keywords: ['facebook', 'meta pixel', 'pixel de facebook'],
+    names: /facebook|\bmeta\s+(?:platforms|pixel|ads)\b|p[ií]xel\s+de\s+meta/,
     country: 'United States',
   },
   'Hotjar': {
     scripts: ['hotjar.com', 'static.hotjar.com'],
-    keywords: ['hotjar'],
+    names: /hotjar/,
     country: 'European Union',
   },
   'TikTok Pixel': {
     scripts: ['analytics.tiktok.com'],
-    keywords: ['tiktok'],
+    names: /tik\s?tok/,
     country: 'United States / Singapore',
   },
   'LinkedIn Insight': {
     scripts: ['snap.licdn.com', 'linkedin.com/insight'],
-    keywords: ['linkedin'],
+    names: /linkedin/,
     country: 'United States',
   },
   'Google Ads': {
     scripts: ['googleads.g.doubleclick.net', 'googlesyndication.com', 'googleadservices.com'],
-    keywords: ['google ads', 'adwords', 'publicidad de google'],
+    names: new RegExp(`${GOOGLE.source}|doubleclick|adwords`),
     country: 'United States',
   },
   'Microsoft Clarity': {
     scripts: ['clarity.ms'],
-    keywords: ['clarity', 'microsoft clarity'],
+    names: /\bclarity\b|\bmicrosoft\b/,
+    country: 'United States',
+  },
+  'Microsoft Ads (Bing)': {
+    scripts: ['bat.bing.com'],
+    names: /\bbing\b|\bmicrosoft\b/,
+    country: 'United States',
+  },
+  'Pinterest Tag': {
+    scripts: ['s.pinimg.com/ct', 'ct.pinterest.com'],
+    names: /pinterest/,
     country: 'United States',
   },
   'Crisp': {
     scripts: ['client.crisp.chat'],
-    keywords: ['crisp'],
+    names: /\bcrisp\b/,
     country: 'European Union',
   },
   'Intercom': {
     scripts: ['widget.intercom.io'],
-    keywords: ['intercom'],
+    names: /intercom/,
     country: 'United States',
   },
   'HubSpot': {
     scripts: ['js.hs-scripts.com', 'js.hubspot.com'],
-    keywords: ['hubspot'],
+    names: /hubspot/,
     country: 'United States',
   },
 };
@@ -77,7 +100,7 @@ export const thirdPartyCheck: Check = {
   weight: 6,
 
   async run(context: ScanContext): Promise<CheckResult> {
-    const { html, privacyPolicyContent } = context;
+    const { html, privacyPolicyContent, extraPolicyDocs = [] } = context;
 
     if (!html) {
       return {
@@ -114,8 +137,13 @@ export const thirdPartyCheck: Check = {
       };
     }
 
-    // Cross-reference with privacy policy
-    const privacyLower = privacyPolicyContent.toLowerCase();
+    // Se compara con lo que la política le DICE al lector: texto del cuerpo, sin
+    // scripts, menú, pie ni íconos de redes (la página de la política carga los
+    // mismos rastreadores y antes eso contaba como "divulgado"). También cuentan
+    // los otros documentos de la política (p. ej. la de cookies).
+    const privacyLower = [policyBodyText(privacyPolicyContent), ...extraPolicyDocs.map((d) => d.text)]
+      .join(' ')
+      .toLowerCase();
     const disclosed: string[] = [];
     const undisclosed: string[] = [];
 
@@ -177,9 +205,15 @@ export const thirdPartyCheck: Check = {
       detailsEs += ` Ya divulgados: ${disclosed.join(', ')}.`;
     }
 
+    // Ninguno nombrado → no cumple (lcs-checks-reference). Algunos → parcial.
+    const noneDisclosed = disclosed.length === 0;
+    if (noneDisclosed && !privacyPolicyContent) {
+      detailsEn = `Third-party scripts detected (${undisclosed.join(', ')}), but we found no privacy policy that discloses them.`;
+      detailsEs = `Scripts de terceros detectados (${undisclosed.join(', ')}), pero no encontramos una política de privacidad que los informe.`;
+    }
     return {
       checkId: this.id,
-      status: 'warn',
+      status: noneDisclosed ? 'fail' : 'warn',
       label: this.label,
       labelEs: 'Divulgación de Scripts de Terceros',
       details: detailsEn,
@@ -208,7 +242,5 @@ function detectScripts(html: string): string[] {
 
 function isDisclosed(service: string, privacyContent: string): boolean {
   if (!privacyContent || !KNOWN_SERVICES[service]) return false;
-  return KNOWN_SERVICES[service].keywords.some((kw) =>
-    privacyContent.includes(kw),
-  );
+  return KNOWN_SERVICES[service].names.test(privacyContent);
 }

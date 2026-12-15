@@ -1,5 +1,5 @@
 import { ScanContext, LinkInfo, ExtraPolicyDoc } from './types';
-import { htmlToText, documentText } from './legal/html-to-text';
+import { htmlToText, documentText, policyBodyText } from './legal/html-to-text';
 import { isPdf, extractPdfText } from './pdf';
 import { renderPage } from './render';
 import { probePqTls } from './tls-probe';
@@ -443,10 +443,12 @@ function scorePolicyLink(link: LinkInfo, origin: string): number {
   return score;
 }
 
-const MAX_EXTRA_POLICY_DOCS = 2;
+const MAX_EXTRA_POLICY_DOCS = 3;
+// La política de cookies suele ser donde se nombra a Google Analytics o al píxel.
+const COOKIE_DOC_KEYWORDS = ['política de cookies', 'politica de cookies', 'uso de cookies', 'cookie policy', 'aviso de cookies'];
 
 /**
- * Descarga hasta 2 documentos de política adicionales (mismo dominio, título fuerte)
+ * Descarga hasta 3 documentos de política adicionales (uno puede ser la de cookies) (mismo dominio, título fuerte)
  * distintos de la política principal. text = texto legible ('' si es un PDF
  * escaneado o no se pudo descargar: en ese caso fetched dice cuál de los dos).
  */
@@ -457,9 +459,12 @@ async function fetchExtraPolicyDocs(
 ): Promise<ExtraPolicyDoc[]> {
   const seen = new Set<string>(privacyUrl ? [privacyUrl] : []);
   const candidates: string[] = [];
+  let cookieDocs = 0;
   for (const link of links) {
     const text = link.text.toLowerCase();
-    if (!STRONG_TEXT_KEYWORDS.some((kw) => text.includes(kw))) continue;
+    const isCookieDoc = COOKIE_DOC_KEYWORDS.some((kw) => text.includes(kw));
+    if (!isCookieDoc && !STRONG_TEXT_KEYWORDS.some((kw) => text.includes(kw))) continue;
+    if (isCookieDoc && cookieDocs >= 1) continue;
     const url = resolveUrl(link.href, origin);
     try {
       if (new URL(url).host !== new URL(origin).host) continue;
@@ -469,13 +474,14 @@ async function fetchExtraPolicyDocs(
     if (NON_POLICY_PATH.test(url) || seen.has(url)) continue;
     seen.add(url);
     candidates.push(url);
+    if (isCookieDoc) cookieDocs++;
     if (candidates.length >= MAX_EXTRA_POLICY_DOCS) break;
   }
   const results = await Promise.allSettled(candidates.map((u) => fetchWithTimeout(u, TIMEOUT_OTHER)));
   return candidates.map((url, i) => {
     const r = results[i];
     return r.status === 'fulfilled'
-      ? { url, fetched: true, text: documentText(r.value) }
+      ? { url, fetched: true, text: policyBodyText(r.value) }
       : { url, fetched: false, text: '' };
   });
 }
