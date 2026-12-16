@@ -7,15 +7,24 @@ const MIN_READABLE_LENGTH = 200;
 // Página o sección de derechos del titular (habeas data / derechos ARCO).
 // Fundamento: Ley 1581/2012 art. 8 y Decreto 1377/2013 art. 13 num. 3.
 
+// Solo frases que hablan de derechos SOBRE LOS DATOS. Antes bastaba la palabra
+// "derechos" en la URL o "tus derechos" en el texto, y pasaban enlaces como
+// "valores de matrícula y otros derechos pecuniarios" (Javeriana) o "conoce tus
+// derechos como consumidor".
 const URL_KEYWORDS = [
-  'derechos', 'rights', 'direitos', 'arco', 'ejercer-derechos', 'habeas-data',
+  'derechos del titular', 'derechos titular', 'derechos de los titulares', 'derechos arco',
+  'ejercer derechos', 'ejercicio de derechos', 'ejercer sus derechos', 'ejercer tus derechos',
+  'habeas data', 'data subject rights', 'privacy rights', 'direitos do titular', 'direitos titular',
 ];
 
 const TEXT_KEYWORDS = [
-  'derechos arco', 'derechos del titular', 'ejercer derechos', 'ejercer tus derechos',
-  'data subject rights', 'your rights', 'direitos do titular',
-  'sus derechos', 'tus derechos', 'habeas data',
+  'derechos arco', 'derechos del titular', 'derechos de los titulares', 'ejercer derechos',
+  'ejercer tus derechos', 'ejercer sus derechos', 'ejercicio de derechos', 'data subject rights',
+  'your privacy rights', 'direitos do titular', 'habeas data',
 ];
+
+// Aunque coincida una frase, estos enlaces no son de datos personales.
+const NOT_DATA_RIGHTS = /autor|reservad|copyright|propiedad intelectual|pecuni|matr[ií]cula|consumidor|garant[ií]a|devoluci|retracto/i;
 
 const POLICY_CONTENT_KEYWORDS = [
   'derechos del titular', 'derechos que le asisten', 'ejercer sus derechos',
@@ -43,6 +52,7 @@ export const dataRightsCheck: Check = {
     // 1. Link o página dedicada a derechos del titular
     for (const link of allLinks) {
       const lowerText = link.text.toLowerCase();
+      if (NOT_DATA_RIGHTS.test(lowerText) || NOT_DATA_RIGHTS.test(link.href)) continue;
       if (TEXT_KEYWORDS.some((kw) => lowerText.includes(kw)) || urlIncludesKeyword(link.href, URL_KEYWORDS)) {
         return {
           checkId: this.id,
@@ -61,7 +71,7 @@ export const dataRightsCheck: Check = {
     }
 
     for (const url of sitemapUrls) {
-      if (urlIncludesKeyword(url, URL_KEYWORDS)) {
+      if (!NOT_DATA_RIGHTS.test(url) && urlIncludesKeyword(url, URL_KEYWORDS)) {
         return {
           checkId: this.id,
           status: 'pass',
