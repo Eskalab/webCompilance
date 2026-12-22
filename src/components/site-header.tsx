@@ -34,7 +34,7 @@ export default function SiteHeader() {
           <div className="flex items-center justify-between h-[92px]">
 
             {/* LOGO */}
-            <a href="/" className="flex items-center">
+            <a href="/" className="flex items-center shrink-0">
               <img
                 src="/logo.png"
                 alt="TDE"
@@ -43,7 +43,7 @@ export default function SiteHeader() {
             </a>
 
             {/* MENU DESKTOP */}
-            <nav className="hidden lg:flex items-center gap-10 text-[16px] font-medium text-[#1f2757]">
+            <nav className="hidden lg:flex items-center gap-4 xl:gap-10 text-[14px] xl:text-[16px] font-medium text-[#1f2757] whitespace-nowrap">
 
               {/* QUE HACEMOS */}
               <a href="/#que-hacemos" className="hover:text-[#6fcbb8] transition-colors">
@@ -74,6 +74,10 @@ export default function SiteHeader() {
                   </div>
                 </div>
               </div>
+
+              <a href="/productos/escaner-legal" className="hover:text-[#6fcbb8] transition-colors">
+                {t('nav_scanner')}
+              </a>
 
               <a href="/#capacitaciones" className="hover:text-[#6fcbb8] transition-colors">
                 {t('nav_training')}
@@ -158,6 +162,14 @@ export default function SiteHeader() {
               </div>
 
               <a
+                href="/productos/escaner-legal"
+                onClick={closeMobile}
+                className="py-4 border-b border-gray-100 hover:text-[#6fcbb8] transition-colors"
+              >
+                {t('nav_scanner')}
+              </a>
+
+              <a
                 href="/#capacitaciones"
                 onClick={closeMobile}
                 className="py-4 border-b border-gray-100 hover:text-[#6fcbb8] transition-colors"
@@ -195,17 +207,6 @@ export default function SiteHeader() {
 
       </header>
 
-      {/* BARRA DEL ESCÁNER — lleva a la landing del Escáner Legal */}
-      <a
-        href="/productos/escaner-legal"
-        className="block bg-[#0f8b8d] hover:bg-[#0c7475] transition-colors text-white text-sm font-medium"
-      >
-        <div className="max-w-7xl mx-auto px-6 h-10 flex items-center justify-center">
-          <span className="hidden md:inline">{t('scan_strip')}</span>
-          <span className="md:hidden">{t('scan_strip_short')}</span>
-          <span className="ml-2" aria-hidden="true">→</span>
-        </div>
-      </a>
     </>
   );
 }
