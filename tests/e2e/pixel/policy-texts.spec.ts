@@ -8,7 +8,7 @@ import { FAKE_SCAN_ID } from '../fixtures/scan';
 import type { Page } from '@playwright/test';
 
 const cookiesText = async (page: Page) => (await page.locator('#cookies').textContent()) ?? '';
-const toEnglish = (page: Page) => page.getByRole('button', { name: /EN$/ }).click();
+const toEnglish = (page: Page) => page.getByRole('button', { name: 'Cambiar idioma' }).click().then(() => page.getByRole('option', { name: /English/ }).getByRole('button').click());
 
 test.describe('Política de Cookies (/politicas#cookies)', () => {
   test('REQ-L-03 no trata "continuar navegando" como consentimiento (es/en)', async ({ page }) => {

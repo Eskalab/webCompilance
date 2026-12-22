@@ -2,6 +2,7 @@
 
 import { useLanguage } from '@/contexts/language';
 import SiteHeader from '@/components/site-header';
+import LangToggle from '@/components/lang-toggle';
 import QuizSemaforo from '@/components/quiz/quiz-semaforo';
 import { ShieldCheck } from 'lucide-react';
 import { openCookieSettings } from '@/lib/consent';
@@ -17,11 +18,12 @@ export default function QuizResultClient({ score, level }: Props) {
   return (
     <main className="min-h-screen bg-[#f7f8fa]">
       <div className="bg-[#ececec] border-b border-gray-200">
-        <div className="max-w-7xl mx-auto px-6 h-12 flex items-center text-sm">
+        <div className="max-w-7xl mx-auto px-6 h-12 flex items-center justify-between text-sm">
           <div className="flex items-center gap-4 text-gray-700">
             <span className="font-medium">{t('topbar_talk_advisor')}</span>
             <span className="text-[#0f8b8d] font-semibold">+57 314 399 2911</span>
           </div>
+          <LangToggle />
         </div>
       </div>
 

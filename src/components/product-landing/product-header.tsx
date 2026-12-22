@@ -1,6 +1,7 @@
 'use client';
 
 import { useLanguage } from '@/contexts/language';
+import LangToggle from '@/components/lang-toggle';
 import type { L } from '@/lib/landings/types';
 
 interface Props {
@@ -34,15 +35,17 @@ export default function ProductHeader({ name, path, nav, ctaHref, ctaLabel }: Pr
           ))}
         </nav>
 
-        {/* Margen derecho para no quedar debajo del selector de idioma (fixed, arriba a la derecha) */}
+        <div className="flex items-center gap-4">
         <a
           href={ctaHref}
           target="_blank"
           rel="noopener noreferrer"
-          className="hidden md:inline-block shrink-0 mr-36 px-5 py-2.5 bg-[#0f8b8d] text-white text-sm font-semibold rounded-full hover:bg-[#0c7475] transition-colors"
+          className="hidden md:inline-block shrink-0 px-5 py-2.5 bg-[#0f8b8d] text-white text-sm font-semibold rounded-full hover:bg-[#0c7475] transition-colors"
         >
           {ctaLabel[locale]}
         </a>
+        <LangToggle />
+        </div>
       </div>
     </header>
   );

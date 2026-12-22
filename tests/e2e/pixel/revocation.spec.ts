@@ -39,7 +39,7 @@ test.describe('REQ-L-06 Reabrir configuración desde cualquier página', () => {
   test('el enlace está en el footer (es) y se traduce (en: "Cookie settings")', async ({ page }) => {
     await page.goto('/');
     await expect(page.locator('footer').getByText(/^Configurar cookies$/)).toBeVisible();
-    await page.getByRole('button', { name: /EN$/ }).click();
+    await page.getByRole('button', { name: 'Cambiar idioma' }).click().then(() => page.getByRole('option', { name: /English/ }).getByRole('button').click());
     await expect(page.locator('footer').getByText(/^Cookie settings$/)).toBeVisible();
   });
 

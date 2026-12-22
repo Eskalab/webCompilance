@@ -1,6 +1,7 @@
 'use client';
 
 import { useLanguage } from '@/contexts/language';
+import LangToggle from '@/components/lang-toggle';
 
 // Header propio de la landing: solo el producto, sin el menú del sitio de TDE.
 export default function LandingHeader() {
@@ -31,13 +32,15 @@ export default function LandingHeader() {
           ))}
         </nav>
 
-        {/* Margen derecho para no quedar debajo del selector de idioma (fixed, arriba a la derecha) */}
+        <div className="flex items-center gap-4">
         <a
           href="#escanear"
-          className="hidden md:inline-block shrink-0 mr-36 px-5 py-2.5 bg-[#0f8b8d] text-white text-sm font-semibold rounded-full hover:bg-[#0c7475] transition-colors"
+          className="hidden md:inline-block shrink-0 px-5 py-2.5 bg-[#0f8b8d] text-white text-sm font-semibold rounded-full hover:bg-[#0c7475] transition-colors"
         >
           {locale === 'es' ? 'Escanear gratis' : 'Scan for free'}
         </a>
+        <LangToggle />
+        </div>
       </div>
     </header>
   );

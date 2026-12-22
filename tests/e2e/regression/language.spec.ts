@@ -7,7 +7,7 @@ test('cambio de idioma ES -> EN -> ES se aplica y persiste', async ({ page }) =>
   const footer = page.locator('footer');
   await expect(footer.getByRole('heading', { name: 'Navegación' })).toBeVisible();
 
-  await page.getByRole('button', { name: /EN$/ }).click();
+  await page.getByRole('button', { name: 'Cambiar idioma' }).click().then(() => page.getByRole('option', { name: /English/ }).getByRole('button').click());
   await expect(footer.getByRole('heading', { name: 'Navigation' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   expect(await page.evaluate(() => localStorage.getItem('locale'))).toBe('en');
@@ -15,7 +15,8 @@ test('cambio de idioma ES -> EN -> ES se aplica y persiste', async ({ page }) =>
   await page.reload();
   await expect(footer.getByRole('heading', { name: 'Navigation' })).toBeVisible();
 
-  await page.getByRole('button', { name: /ES$/ }).click();
+  await page.getByRole('button', { name: 'Change language' }).click();
+  await page.getByRole('option', { name: /Español/ }).getByRole('button').click();
   await expect(footer.getByRole('heading', { name: 'Navegación' })).toBeVisible();
   await expect(page.locator('html')).toHaveAttribute('lang', 'es');
 });
